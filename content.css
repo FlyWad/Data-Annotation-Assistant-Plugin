@@ -1,0 +1,475 @@
+/* --- 核心变量定义 (Glassmorphism) --- */
+:root {
+  --fa-primary: #4f46e5;       /* 主色调 */
+  --fa-primary-hover: #4338ca;
+
+  /* 文本 */
+  --fa-text-main: #111827;
+  --fa-text-light: #6b7280;
+
+  /* 毛玻璃参数 */
+  --fa-blur: 18px;
+  --fa-glass-bg: rgba(255, 255, 255, 0.55);
+  --fa-glass-bg-strong: rgba(255, 255, 255, 0.70);
+  --fa-glass-surface: rgba(255, 255, 255, 0.35);
+  --fa-glass-border: rgba(255, 255, 255, 0.50);
+  --fa-glass-border-soft: rgba(255, 255, 255, 0.28);
+
+  /* 阴影：更“漂浮”、更柔 */
+  --fa-shadow: 0 18px 50px rgba(0, 0, 0, 0.16), 0 8px 18px rgba(0, 0, 0, 0.10);
+
+  --fa-radius: 14px;
+}
+
+/* --- 主容器 --- */
+.fa-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  width: 350px; /* 稍微加宽以容纳子标签 */
+  z-index: 2147483647;
+
+  display: flex;
+  flex-direction: column;
+  max-height: 85vh;
+
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  color: var(--fa-text-main);
+
+  border-radius: var(--fa-radius);
+  border: 1px solid var(--fa-glass-border);
+  box-shadow: var(--fa-shadow);
+
+  background: var(--fa-glass-bg);
+  backdrop-filter: blur(var(--fa-blur)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--fa-blur)) saturate(160%);
+
+  /* 让 pseudo-element 的高光/噪点更干净 */
+  overflow: hidden;
+  isolation: isolate;
+
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+/* --- 玻璃高光 + 轻噪点（更像“真实玻璃”） --- */
+.fa-container::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+
+  background:
+    radial-gradient(1200px 500px at -10% -20%, rgba(255, 255, 255, 0.70), transparent 55%),
+    radial-gradient(900px 600px at 110% 0%, rgba(79, 70, 229, 0.16), transparent 55%),
+    radial-gradient(900px 700px at 60% 120%, rgba(255, 255, 255, 0.40), transparent 60%),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0 1px, rgba(255, 255, 255, 0.00) 1px 6px);
+  opacity: 0.9;
+}
+
+/* 确保内容层在 ::before 之上 */
+.fa-container > * { position: relative; z-index: 1; }
+
+/* --- 顶部标题栏 --- */
+.fa-header {
+  padding: 16px 20px;
+  cursor: move;
+  user-select: none;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  background: linear-gradient(to right, rgba(255,255,255,0.65), rgba(255,255,255,0.35));
+  border-bottom: 1px solid rgba(255,255,255,0.35);
+}
+
+.fa-title {
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--fa-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fa-title::before {
+  content: "";
+  display: block;
+  width: 8px;
+  height: 8px;
+  background-color: var(--fa-primary);
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px rgba(79,70,229,0.12);
+}
+
+/* --- 窗口控制区 (右上角) --- */
+.fa-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fa-control-box {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  color: rgba(17,24,39,0.5);
+  border-radius: 6px;
+
+  background: transparent;
+  border: 1px solid transparent;
+}
+
+.fa-control-box:hover {
+  background-color: rgba(255,255,255,0.6);
+  color: var(--fa-text-main);
+}
+
+.fa-control-box span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  width: 100%;
+  height: 100%;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+#fa-minimize span { font-size: 18px; font-weight: 600; transform: translateY(-1px); }
+#fa-close span { font-size: 20px; font-weight: 500; }
+
+.fa-control-box.fa-close:hover {
+  background-color: rgba(239, 68, 68, 0.85);
+  color: white;
+  border-color: transparent;
+}
+
+/* --- 主选项卡导航 --- */
+.fa-tabs {
+  display: flex;
+  padding: 8px 10px;
+  gap: 8px;
+
+  background: rgba(255,255,255,0.20);
+  border-bottom: 1px solid rgba(255,255,255,0.30);
+}
+
+.fa-tab {
+  flex: 1;
+  text-align: center;
+  padding: 10px 0;
+  cursor: pointer;
+
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(17,24,39,0.55);
+
+  border-radius: 10px;
+  transition: all 0.2s;
+
+  background: rgba(255,255,255,0.10);
+  border: 1px solid rgba(255,255,255,0.18);
+}
+
+.fa-tab:hover {
+  color: rgba(17,24,39,0.85);
+  background: rgba(255,255,255,0.25);
+}
+
+.fa-tab.active {
+  color: var(--fa-primary);
+  background: rgba(255,255,255,0.42);
+  border-color: rgba(255,255,255,0.45);
+  box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+}
+
+/* --- 内容区域 --- */
+.fa-body {
+  padding: 20px;
+  overflow-y: auto;
+  flex: 1;
+
+  background: rgba(255,255,255,0.18);
+}
+
+/* 滚动条 */
+.fa-body::-webkit-scrollbar { width: 4px; }
+.fa-body::-webkit-scrollbar-track { background: transparent; }
+.fa-body::-webkit-scrollbar-thumb {
+  background-color: rgba(17,24,39,0.20);
+  border-radius: 2px;
+}
+
+.fa-section { display: none; animation: fa-fade-in 0.2s ease-out; }
+.fa-section.active { display: block; }
+@keyframes fa-fade-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+/* --- ★★★ 工具内部子导航 (Sub-Tabs) ★★★ --- */
+.fa-sub-nav {
+  display: flex;
+  padding: 6px;
+  gap: 6px;
+  border-radius: 12px;
+
+  background: rgba(255,255,255,0.22);
+  border: 1px solid rgba(255,255,255,0.28);
+
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+
+  margin-bottom: 16px;
+}
+
+.fa-sub-tab {
+  flex: 1;
+  text-align: center;
+  padding: 7px 0;
+  cursor: pointer;
+  font-size: 12px;
+
+  color: rgba(17,24,39,0.55);
+  border-radius: 10px;
+
+  transition: all 0.2s;
+  font-weight: 600;
+
+  background: rgba(255,255,255,0.10);
+  border: 1px solid rgba(255,255,255,0.16);
+}
+
+.fa-sub-tab:hover {
+  background-color: rgba(255, 255, 255, 0.25);
+  color: rgba(17,24,39,0.85);
+}
+
+.fa-sub-tab.active {
+  background-color: rgba(255,255,255,0.45);
+  color: var(--fa-primary);
+  border-color: rgba(255,255,255,0.40);
+  box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+}
+
+.fa-tool-content { display: none; }
+.fa-tool-content.active { display: block; animation: fa-fade-in 0.2s ease-out; }
+
+/* --- 表单元素 --- */
+.fa-input-group { margin-bottom: 16px; }
+
+.fa-label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 700;
+  font-size: 12px;
+  color: rgba(17,24,39,0.85);
+}
+
+.fa-textarea, .fa-input {
+  width: 100%;
+  padding: 10px 12px;
+
+  border-radius: 12px;
+  box-sizing: border-box;
+
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--fa-text-main);
+  outline: none;
+
+  background: rgba(255,255,255,0.30);
+  border: 1px solid rgba(255,255,255,0.35);
+
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
+  transition: all 0.2s;
+}
+
+.fa-textarea:focus, .fa-input:focus {
+  background: rgba(255,255,255,0.45);
+  border-color: rgba(79,70,229,0.45);
+  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.14);
+}
+
+.fa-textarea { min-height: 100px; resize: vertical; }
+
+/* --- 按钮 --- */
+.fa-btn {
+  width: 100%;
+  padding: 10px 16px;
+  border-radius: 12px;
+  cursor: pointer;
+
+  font-weight: 700;
+  font-size: 13px;
+
+  border: 1px solid rgba(255,255,255,0.28);
+  background: rgba(79, 70, 229, 0.86);
+  color: white;
+
+  box-shadow: 0 10px 22px rgba(79,70,229,0.18), 0 2px 6px rgba(0,0,0,0.08);
+  transition: transform 0.15s, background-color 0.2s, box-shadow 0.2s;
+}
+
+.fa-btn:hover {
+  background-color: rgba(67, 56, 202, 0.92);
+  transform: translateY(-1px);
+  box-shadow: 0 14px 26px rgba(79,70,229,0.22), 0 3px 8px rgba(0,0,0,0.10);
+}
+
+.fa-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.fa-btn-secondary {
+  background: rgba(255,255,255,0.28);
+  color: rgba(17,24,39,0.85);
+  border: 1px solid rgba(255,255,255,0.35);
+  box-shadow: 0 6px 14px rgba(0,0,0,0.06);
+}
+
+.fa-btn-secondary:hover {
+  background: rgba(255,255,255,0.38);
+  border-color: rgba(255,255,255,0.45);
+}
+
+/* --- 列表与翻译结果 --- */
+.fa-list {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0;
+  max-height: 220px;
+  overflow-y: auto;
+
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.30);
+  background: rgba(255,255,255,0.22);
+
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.fa-list-item {
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.22);
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 13px;
+
+  background: rgba(255,255,255,0.20);
+}
+
+.fa-list-item:hover { background-color: rgba(255,255,255,0.32); }
+.fa-list-item:last-child { border-bottom: none; }
+
+.fa-copy-btn {
+  font-size: 14px;
+  cursor: pointer;
+  color: rgba(17,24,39,0.55);
+  padding: 4px 6px;
+  border-radius: 8px;
+
+  background: rgba(255,255,255,0.10);
+  border: 1px solid rgba(255,255,255,0.16);
+}
+
+.fa-copy-btn:hover {
+  background-color: rgba(224, 231, 255, 0.45);
+  color: var(--fa-primary);
+  border-color: rgba(224, 231, 255, 0.55);
+}
+
+.fa-result {
+  margin-top: 16px;
+  padding: 12px;
+
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.30);
+
+  min-height: 60px;
+  white-space: pre-wrap;
+  font-size: 13px;
+  color: rgba(17,24,39,0.85);
+
+  background: rgba(255,255,255,0.26);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  position: relative;
+}
+
+/* --- ★ 悬浮球模式 (Minimized Floating Ball) ★ --- */
+.fa-ball {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  z-index: 2147483647;
+
+  display: none;
+  align-items: center;
+  justify-content: center;
+
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.18), 0 8px 18px rgba(0, 0, 0, 0.12);
+
+  cursor: move;
+  user-select: none;
+
+  /* 动效：更像手机悬浮球 */
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+
+  /* 让球更“玻璃”一点 */
+  backdrop-filter: blur(10px) saturate(160%);
+  -webkit-backdrop-filter: blur(10px) saturate(160%);
+}
+
+.fa-ball::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(60px 60px at 30% 25%, rgba(255, 255, 255, 0.95), transparent 60%),
+    radial-gradient(80px 80px at 70% 80%, rgba(79, 70, 229, 0.10), transparent 60%);
+  opacity: 0.9;
+}
+
+.fa-ball::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(79, 70, 229, 0.85);
+  box-shadow: 0 0 0 6px rgba(79, 70, 229, 0.14);
+  position: relative;
+  z-index: 1;
+}
+
+.fa-ball:hover {
+  transform: scale(1.02);
+}
+
+.fa-ball.fa-ball-show {
+  display: flex;
+  opacity: 1;
+  transform: scale(1);
+}

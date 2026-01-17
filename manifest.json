@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "悬浮助手 (智谱翻译 + 记事本 + 记录器)",
+  "version": "1.0",
+  "author": "飛絮",
+  "description": "集成智谱翻译、记事本、条目号自动记录、输入框文本一键处理及合组审查功能的网页悬浮助手。",
+  "permissions": [
+    "storage",
+    "clipboardRead"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["config.js", "content.js"], 
+      "css": ["content.css"],
+      "all_frames": true,
+      "match_about_blank": true
+    }
+  ],
+  "action": {
+    "default_title": "Open Assistant"
+  }
+}
