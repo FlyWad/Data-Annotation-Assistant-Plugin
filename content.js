@@ -64,6 +64,13 @@
                <button class="fa-btn fa-btn-secondary" id="fa-rec-toggle">🔴 开始监听</button>
              </div>
           </div>
+          <div class="fa-input-group">
+             <label class="fa-label">手动补录</label>
+             <div style="display:flex; gap:10px;">
+               <input type="text" class="fa-input" id="fa-rec-manual-input" placeholder="输入内容">
+               <button class="fa-btn" id="fa-rec-manual-add">添加</button>
+             </div>
+          </div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
             <span class="fa-label">列表(<span id="fa-rec-count">0</span>) | 累计(<span id="fa-rec-total">0</span>):</span>
             <span id="fa-rec-reset-total" style="cursor:pointer; font-size:12px; color:#ef4444;" title="重置累计计数">🔄</span>
@@ -112,6 +119,22 @@
         </div>
 
         <div class="fa-section" id="fa-sec-settings">
+          <div class="fa-input-group">
+             <label class="fa-label">外观设置</label>
+             <div style="margin-bottom: 10px;">
+               <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                 <span style="font-size:12px;">背景透明度: <span id="fa-val-opacity">0.55</span></span>
+               </div>
+               <input type="range" class="fa-range" id="fa-setting-opacity" min="0.1" max="1" step="0.05" value="0.55" style="width:100%;">
+             </div>
+             <div>
+               <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                 <span style="font-size:12px;">磨砂模糊度: <span id="fa-val-blur">18</span>px</span>
+               </div>
+               <input type="range" class="fa-range" id="fa-setting-blur" min="0" max="40" step="1" value="18" style="width:100%;">
+             </div>
+          </div>
+
           <div class="fa-input-group">
              <label class="fa-label">API Key 配置</label>
              <div style="display:flex; gap:5px;">
@@ -492,6 +515,53 @@
   // 5. 功能模块：翻译
   // =================================================================
   
+  // --- 外观设置 ---
+  const opacityInput = document.getElementById('fa-setting-opacity');
+  const blurInput = document.getElementById('fa-setting-blur');
+  const opacityValEl = document.getElementById('fa-val-opacity');
+  const blurValEl = document.getElementById('fa-val-blur');
+
+  function applyAppearance(opacity, blur) {
+    // 更新 CSS 变量
+    root.style.setProperty('--fa-glass-bg', `rgba(255, 255, 255, ${opacity})`);
+    root.style.setProperty('--fa-blur', `${blur}px`);
+    
+    // 更新显示数值
+    if (opacityValEl) opacityValEl.textContent = opacity;
+    if (blurValEl) blurValEl.textContent = blur;
+
+    // 更新 Input 值 (防止 storage 加载后 input 没变)
+    if (opacityInput) opacityInput.value = opacity;
+    if (blurInput) blurInput.value = blur;
+  }
+
+  // 初始化加载外观设置
+  chrome.storage.local.get(['fa_appearance'], (res) => {
+    const s = res.fa_appearance || {};
+    const op = s.opacity ?? 0.55;
+    const bl = s.blur ?? 18;
+    applyAppearance(op, bl);
+  });
+
+  // 监听变化
+  function saveAppearance() {
+    const op = opacityInput.value;
+    const bl = blurInput.value;
+    chrome.storage.local.set({
+      fa_appearance: { opacity: op, blur: bl }
+    });
+  }
+
+  opacityInput.addEventListener('input', () => {
+    applyAppearance(opacityInput.value, blurInput.value);
+  });
+  opacityInput.addEventListener('change', saveAppearance);
+
+  blurInput.addEventListener('input', () => {
+    applyAppearance(opacityInput.value, blurInput.value);
+  });
+  blurInput.addEventListener('change', saveAppearance);
+
   // --- API Key 管理 ---
   const apiKeyInput = document.getElementById('fa-api-key-input');
   const saveKeyBtn = document.getElementById('fa-save-key-btn');
@@ -584,17 +654,25 @@
   // 7. 功能模块：记录器
   // =================================================================
   let isRecording = false;
-  let recordList = [];
+  let recordList = []; // Array of { content: string, remark: string }
   let totalRecordCount = 0;
 
   const recBtn = document.getElementById('fa-rec-toggle');
   const recListEl = document.getElementById('fa-rec-list');
   const recLenInput = document.getElementById('fa-rec-len');
   const recCountEl = document.getElementById('fa-rec-count');
+  const manualInput = document.getElementById('fa-rec-manual-input');
+  const manualAddBtn = document.getElementById('fa-rec-manual-add');
 
   chrome.storage.local.get(['fa_records', 'fa_record_total'], (res) => {
     if (res.fa_records) {
-      recordList = res.fa_records;
+      // Data migration: string -> object
+      recordList = res.fa_records.map(item => {
+        if (typeof item === 'string') {
+          return { content: item, remark: '' };
+        }
+        return item;
+      });
       renderList();
     }
     if (typeof res.fa_record_total === 'number') {
@@ -611,6 +689,38 @@
     showToast(isRecording ? '已开启剪贴板监听' : '监听已停止');
   });
 
+  // Manual Add
+  manualAddBtn.addEventListener('click', () => {
+    const text = manualInput.value.trim();
+    if (!text) return showToast('请输入内容', 'warn');
+    
+    // Check duplicates
+    if (recordList.some(r => r.content === text)) {
+      return showToast('记录已存在', 'warn');
+    }
+
+    addRecord(text);
+    manualInput.value = '';
+    showToast('已添加');
+  });
+
+  manualInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') manualAddBtn.click();
+  });
+
+  function addRecord(text) {
+    totalRecordCount++;
+    const totalEl = document.getElementById('fa-rec-total');
+    if (totalEl) totalEl.textContent = totalRecordCount;
+
+    recordList.unshift({ content: text, remark: '' });
+    if (recordList.length > 50) {
+       recordList.pop();
+    }
+    saveRecords();
+    renderList();
+  }
+
   function renderList() {
     recListEl.innerHTML = '';
     recCountEl.textContent = recordList.length;
@@ -618,20 +728,42 @@
     recordList.forEach((item, index) => {
       const li = document.createElement('li');
       li.className = 'fa-list-item';
-      li.innerHTML = `
-        <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:180px;" title="${item}">${item}</span>
+      li.style.flexDirection = 'column';
+      li.style.alignItems = 'flex-start';
+      
+      const contentRow = document.createElement('div');
+      contentRow.style.cssText = "display: flex; justify-content: space-between; width: 100%; align-items: center;";
+      contentRow.innerHTML = `
+        <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:180px;" title="${item.content}">${item.content}</span>
         <div style="display:flex; gap:6px;">
           <span class="fa-copy-btn action-copy" title="复制">📄</span>
           <span class="fa-copy-btn action-del" title="删除" style="color:#ef4444; border-color:rgba(239,68,68,0.3);">🗑️</span>
         </div>
       `;
+
+      const remarkInput = document.createElement('input');
+      remarkInput.type = 'text';
+      remarkInput.className = 'fa-input';
+      remarkInput.placeholder = '备注...';
+      remarkInput.value = item.remark || '';
+      remarkInput.style.cssText = "margin-top: 5px; font-size: 12px; padding: 4px 8px; width: 100%; box-sizing: border-box; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.2);";
       
-      li.querySelector('.action-copy').addEventListener('click', () => {
-        navigator.clipboard.writeText(item);
+      remarkInput.addEventListener('input', () => {
+         item.remark = remarkInput.value;
+         saveRecords();
+      });
+
+      remarkInput.addEventListener('click', (e) => e.stopPropagation());
+
+      li.appendChild(contentRow);
+      li.appendChild(remarkInput);
+      
+      contentRow.querySelector('.action-copy').addEventListener('click', () => {
+        navigator.clipboard.writeText(item.content);
         showToast('已复制');
       });
 
-      li.querySelector('.action-del').addEventListener('click', () => {
+      contentRow.querySelector('.action-del').addEventListener('click', () => {
         recordList.splice(index, 1);
         saveRecords();
         renderList();
@@ -655,18 +787,9 @@
     const isNumeric = /^\d+$/.test(text);
 
     if (isNumeric && text.length === targetLen) {
-       if (recordList.includes(text)) return;
+       if (recordList.some(r => r.content === text)) return;
        
-       totalRecordCount++;
-       const totalEl = document.getElementById('fa-rec-total');
-       if (totalEl) totalEl.textContent = totalRecordCount;
-
-       recordList.unshift(text);
-       if (recordList.length > 50) {
-          recordList.pop();
-       }
-       saveRecords();
-       renderList();
+       addRecord(text);
 
        const tabIcon = document.getElementById('tab-recorder-icon');
        if (tabIcon) {
@@ -705,9 +828,10 @@
 
   document.getElementById('fa-rec-export').addEventListener('click', () => {
     if (!recordList.length) return showToast('列表为空', 'warn');
-    let content = "\uFEFFData\n"; 
+    let content = "\uFEFFContent,Remark\n"; 
     recordList.forEach(item => {
-        content += `"\t${item}"\n`; 
+        const remark = (item.remark || '').replace(/"/g, '""');
+        content += `"\t${item.content}","${remark}"\n`; 
     });
     const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
