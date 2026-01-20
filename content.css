@@ -473,3 +473,219 @@
   opacity: 1;
   transform: scale(1);
 }
+
+/* --- ★ New Recorder UI Styles ★ --- */
+.fa-rec-header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.25);
+  margin-bottom: 12px;
+}
+
+.fa-rec-status-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.fa-rec-toggle-btn {
+  flex: 2; /* 占主要宽度 */
+}
+
+.fa-rec-len-input {
+  flex: 1;
+  text-align: center;
+  margin-bottom: 0 !important; /* 强制覆盖默认样式 */
+}
+
+.fa-rec-count-info {
+  font-size: 13px;
+  color: var(--fa-text-light);
+  text-align: right;
+}
+
+.fa-rec-input-area {
+  margin-bottom: 12px;
+}
+.fa-btn-icon {
+  font-size: 14px;
+  padding: 8px 10px;
+}
+
+/* 列表区样式优化 */
+.fa-rec-list-wrap {
+  margin-bottom: 12px;
+}
+
+.fa-list {
+  background: rgba(255,255,255,0.25); /* 稍微深一点的背景 */
+  border: 1px solid rgba(255,255,255,0.3);
+}
+
+.fa-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  font-size: 13px;
+  gap: 8px;
+}
+
+.fa-rec-item-text {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+  color: var(--fa-text-main);
+}
+
+.fa-rec-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 标签数输入框 (微型) */
+.fa-rec-tag-input {
+  width: 50px !important;
+  padding: 4px 6px !important;
+  font-size: 12px !important;
+  height: 26px;
+  text-align: center;
+  margin-bottom: 0 !important;
+}
+
+/* 图标按钮 (微型) */
+.fa-rec-icon-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid rgba(255,255,255,0.2);
+  background: rgba(255,255,255,0.3);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  transition: all 0.2s;
+  color: var(--fa-text-light);
+}
+.fa-rec-icon-btn:hover {
+  background: rgba(255,255,255,0.6);
+  color: var(--fa-primary);
+}
+.fa-rec-icon-btn-danger:hover {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+/* 底部工具栏 */
+.fa-rec-footer {
+  border-top: 1px solid rgba(255,255,255,0.25);
+  padding-top: 12px;
+}
+
+.fa-btn-group-row {
+  display: flex;
+  gap: 8px;
+}
+
+.fa-btn-sm {
+  padding: 6px 10px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+
+.fa-btn-danger-text {
+  color: #ef4444 !important;
+}
+.fa-btn-danger-text:hover {
+  background: rgba(239, 68, 68, 0.1) !important;
+  border-color: rgba(239, 68, 68, 0.3) !important;
+}
+.fa-tool-group {
+  margin-bottom: 12px;
+  border: 1px solid rgba(255,255,255,0.28);
+  background: rgba(255,255,255,0.15);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: background 0.2s;
+}
+.fa-tool-group:hover {
+  background: rgba(255,255,255,0.22);
+}
+
+.fa-tool-header {
+  padding: 12px 14px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--fa-text-main);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  user-select: none;
+}
+.fa-tool-header:hover {
+  color: var(--fa-primary);
+}
+.fa-tool-header .fa-chevron {
+  font-size: 10px;
+  color: var(--fa-text-light);
+  transition: transform 0.2s;
+}
+.fa-tool-group.active .fa-tool-header .fa-chevron {
+  transform: rotate(180deg);
+}
+
+.fa-tool-body {
+  display: none;
+  padding: 14px;
+  border-top: 1px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.05);
+}
+.fa-tool-group.active .fa-tool-body {
+  display: block;
+  animation: fa-slide-down 0.2s ease-out;
+}
+
+@keyframes fa-slide-down {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fa-row-2-col {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.fa-row-2-col > * {
+  flex: 1;
+}
+
+.fa-separator {
+  height: 1px;
+  background: rgba(255,255,255,0.2);
+  margin: 14px 0;
+}
+
+.fa-input-group-compact {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.fa-input-group-compact .fa-input {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 0; /* Override default margin if any */
+  padding: 8px 10px; /* Slightly smaller */
+}
+.fa-input-group-compact .fa-btn {
+  width: auto;
+  padding: 8px 12px;
+  white-space: nowrap;
+}
